@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="masthead">
+  <div>
+    <h1>Token Launch Radar</h1>
+    <p class="sub">Pre-token protocols ranked by an implied value derived from traded peers. <span id="asof"></span></p>
+  </div>
+  <p class="note">Implied value is this radar's own estimate from snapshot TVL — not a prediction that a token launches.</p>
+</header>
+
+<section id="summary" class="cards" aria-label="Summary"></section>
+
+<section class="controls" aria-label="Filters">
+  <label>Search <input id="q" type="search" placeholder="name, slug, chain…"></label>
+  <label>Category <select id="category"><option value="">All categories</option></select></label>
+  <label>Chain <select id="chain"><option value="">All chains</option></select></label>
+  <label>Verdict <select id="verdict">
+    <option value="">All verdicts</option>
+    <option value="worth_farming">Worth farming</option>
+    <option value="marginal">Marginal</option>
+    <option value="skip">Skip</option>
+  </select></label>
+  <button id="reset" type="button">Reset</button>
+  <span id="shown" class="shown"></span>
+</section>
+
+<main>
+  <section class="boardwrap">
+    <table id="board">
+      <thead><tr>
+        <th data-sort="rank">#</th>
+        <th data-sort="name">Protocol</th>
+        <th data-sort="category">Category</th>
+        <th>Chains</th>
+        <th data-sort="tvl_usd">TVL</th>
+        <th data-sort="implied_value_usd">Implied</th>
+        <th data-sort="implied_low_usd">Band low–high</th>
+        <th data-sort="verdict">Verdict</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" class="empty" hidden>No protocols match the current filters.</p>
+  </section>
+
+  <aside id="detail" class="detail" hidden>
+    <button id="closer" type="button" class="closebtn">← Back to board</button>
+    <div id="detailbody"></div>
+  </aside>
+</main>
+
+<section class="method" aria-label="Methodology">
+  <h2>How the implied value is built</h2>
+  <p><strong>Peer fit.</strong> On the protocols whose token already trades, an OLS fit of log₁₀(market cap) on log₁₀(TVL) is computed, outliers beyond 3×MAD of the residual are dropped, and the fit is redone. <strong>Category multiple.</strong> The median market-cap/TVL multiple of traded peers in the same category (global multiple as fallback). <strong>Implied value</strong> is the geometric mean of the fit estimate and TVL × multiple — so neither method alone can swing the board. <strong>Band.</strong> Low/high divide and multiply the implied value by 10<sup>residual SD</sup>; with an R² near 0.2 the band is deliberately wide — treat the ranking as a shortlist, not a valuation. <strong>Verdict.</strong> Worth farming when implied ≥ $25M and TVL ≥ $25M; marginal from $5M implied; otherwise skip. All figures come from the sealed snapshot; “records no token” means the snapshot records none.</p>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
